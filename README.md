@@ -2,7 +2,7 @@
 
 ![A light-mode web application interface screenshot titled "**Vonny Meeting Assistant**" displays a two-column video conferencing and collaboration dashboard. At the top left, status badges read "**SLEEPING**," "**ROUTER: AUTO (DECISION 2)**," and "**WebMCP: Active (document.modelContext)**" alongside top-right buttons for "**Copy Meeting Link**" and "**Prompts & Tools Guide**." Beneath the header, a toolbar contains a "**Host**" input field, a red "**Leave Meeting**" button, "**Cam On**," "**Mic On**," "**Share Screen**," a red "**Remove Vonny**" button, "**Wake Now**," a blue active "**Auto**" mode button next to "**Duplex 1**" and "**Live 1**," a "**Wake word: Hey Vonny**" input, and an unchecked "**Robot Voice**" checkbox, followed by green status text reading "**Vonny joined in low-cost SLEEPING mode. Say "Hey Vonny" (+ request) or wave to wake!**" On the left, a "**Meeting Room**" panel with session ID "**_dMMWpkfn5-**" shows a large live webcam feed of a bearded man with short dark hair wearing a gray hoodie in front of storage bins and a sunlit window, labeled "**Host (You)**" in the bottom left corner. Overlaid in the lower-center of the video feed is a picture-in-picture card labeled "**Vonny**" and "**SAY "HEY VONNY" OR WAVE**" containing a dark screen with header text "**VONNY // SLEEPING**," glowing blue sleeping face characters "**( - _ - ) zZ**," and footer text "**SAY "HEY VONNY" OR WAVE**." Beneath the video panel is a box titled "**Live Captions & Activity**" with right-aligned status text "**Rolling Captions ready**" and placeholder text reading "**Live spoken captions will appear here when Vonny wakes up.**" On the right, a "**Shared Meeting Board**" panel features an "**Export Recap (.md)**" button above a closed poll card titled "**Team lunch**" marked "**CLOSED**" with three options: "**1. Pizza — 0 votes**," "**2. Ramen — 1 vote**" highlighted by a blue progress bar, and "**3. Tacos — 0 votes**." Below the poll are an "**Action Item**" dropdown and "**Add a note or task...**" input with a blue "**Add**" button, quick action buttons for "**Snap Board Photo**" and "**Quick Sample Poll**," and a "**NOTES & ACTION ITEMS**" section listing two unchecked items: a "**Task**" reading "**From the mobile phone**" and a detailed research note titled "**Research (Chrome WebAuthn support):**" summarizing Google Chrome's WebAuthn Level 3, passkeys, and 2026 API features.](screenshot.png)
 
-A pure **Node.js + Vanilla JavaScript / HTML / CSS** reference application showing how to embed a real-time, multimodal AI meeting collaborator directly inside a **Vonage Video** call using **`@vonage/video-connector`**, the **Google Live Interactions API** (`gemini-live-1` and `gemini-live-duplex-1`), **Google Gemini Decisions API v2** (`gemini-decision-2`), **`gemini-3.5-flash-lite`**, **`gemini-4-hydrogen`**, **Vonage Video Signaling**, and **Chrome WebMCP**.
+A pure **Node.js + Vanilla JavaScript / HTML / CSS** reference application showing how to embed a real-time, multimodal AI meeting collaborator directly inside a **Vonage Video** call using [**`@vonage/video-connector`**](https://developer.vonage.com/en/video/guides/vonage-video-connector-nodejs?source=video), the [**Google Live Interactions API**](https://aistudio.google.com/docs/live-api/live-interactions) (`gemini-live-1` and `gemini-live-duplex-1`), **Google Gemini Decisions API v2** (`gemini-decision-2`), **`gemini-3.5-flash-lite`**, **`gemini-4-hydrogen`**, [**Vonage Video Signaling**](https://developer.vonage.com/en/video/guides/signaling?source=video), and [**Chrome WebMCP**](https://developer.chrome.com/docs/ai/webmcp).
 
 > **Zero Docker setup required:** Fork this repository and launch it directly in **GitHub Codespaces** (Node.js 24 on Linux x64) with an interactive `setup.js` script that provisions your Vonage Video application automatically.
 
@@ -84,8 +84,8 @@ Powered solely by **`gemini-decision-2`**, polls prompt each participant one at 
 1. **Fork** this repository to your GitHub account.
 2. Click **Code → Codespaces → Create codespace on main**.
 3. Wait for `npm install` to finish; the terminal automatically runs `node setup.js` and prompts for:
-* **Vonage API Key & API Secret** ([Vonage Dashboard](https://dashboard.vonage.com/getting-started-guide))
-* **Google Gemini API Key** ([Google AI Studio](https://aistudio.google.com/apikey))
+* **Vonage API Key & API Secret** ([Vonage Dashboard](https://dashboard.vonage.com/settings))
+* **Google Gemini API Key** ([Google AI Studio](https://aistudio.google.com/api-keys))
 * **Vonage Application Name** (e.g., `Vonny-Meeting-Assistant`)
 
 
@@ -133,7 +133,7 @@ All tools work in any browser via Vonage Video Signaling. To also register and i
 
 * **Personal / Local Testing:** Navigate to `chrome://flags/#enable-webmcp-testing`, set it to **Enabled**, and relaunch Chrome. Reload the app and verify the header badge shows **`WebMCP: Active (document.modelContext)`**.
 * **Hosted / Conference Codespace (Origin Trial):**
-1. Register your Codespace origin (`https://<codespace-name>-3000.app.github.dev`) in the [Chrome Origin Trials Console](https://developer.chrome.com/origintrials/) for **WebMCP**.
+1. Register your Codespace origin (`https://<codespace-name>-3000.app.github.dev`) in the [Chrome Origin Trials Console](https://developer.chrome.com/origintrials/) for [**WebMCP**](https://developer.chrome.com/origintrials/#/view_trial/4163014905550602241).
 2. Add the generated `<meta http-equiv="origin-trial" content="YOUR_TOKEN">` tag inside `<head>` of both `public/index.html` and `public/board.html`.
 
 
