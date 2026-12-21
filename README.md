@@ -2,7 +2,7 @@
 
 ![A light-mode web application interface screenshot titled "**Vonny Meeting Assistant**" displays a two-column video conferencing and collaboration dashboard. At the top left, status badges read "**SLEEPING**," "**ROUTER: AUTO (DECISION 2)**," and "**WebMCP: Active (document.modelContext)**" alongside top-right buttons for "**Copy Meeting Link**" and "**Prompts & Tools Guide**." Beneath the header, a toolbar contains a "**Host**" input field, a red "**Leave Meeting**" button, "**Cam On**," "**Mic On**," "**Share Screen**," a red "**Remove Vonny**" button, "**Wake Now**," a blue active "**Auto**" mode button next to "**Duplex 1**" and "**Live 1**," a "**Wake word: Hey Vonny**" input, and an unchecked "**Robot Voice**" checkbox, followed by green status text reading "**Vonny joined in low-cost SLEEPING mode. Say "Hey Vonny" (+ request) or wave to wake!**" On the left, a "**Meeting Room**" panel with session ID "**_dMMWpkfn5-**" shows a large live webcam feed of a bearded man with short dark hair wearing a gray hoodie in front of storage bins and a sunlit window, labeled "**Host (You)**" in the bottom left corner. Overlaid in the lower-center of the video feed is a picture-in-picture card labeled "**Vonny**" and "**SAY "HEY VONNY" OR WAVE**" containing a dark screen with header text "**VONNY // SLEEPING**," glowing blue sleeping face characters "**( - _ - ) zZ**," and footer text "**SAY "HEY VONNY" OR WAVE**." Beneath the video panel is a box titled "**Live Captions & Activity**" with right-aligned status text "**Rolling Captions ready**" and placeholder text reading "**Live spoken captions will appear here when Vonny wakes up.**" On the right, a "**Shared Meeting Board**" panel features an "**Export Recap (.md)**" button above a closed poll card titled "**Team lunch**" marked "**CLOSED**" with three options: "**1. Pizza — 0 votes**," "**2. Ramen — 1 vote**" highlighted by a blue progress bar, and "**3. Tacos — 0 votes**." Below the poll are an "**Action Item**" dropdown and "**Add a note or task...**" input with a blue "**Add**" button, quick action buttons for "**Snap Board Photo**" and "**Quick Sample Poll**," and a "**NOTES & ACTION ITEMS**" section listing two unchecked items: a "**Task**" reading "**From the mobile phone**" and a detailed research note titled "**Research (Chrome WebAuthn support):**" summarizing Google Chrome's WebAuthn Level 3, passkeys, and 2026 API features.](screenshot.png)
 
-A pure **Node.js + Vanilla JavaScript / HTML / CSS** reference application showing how to embed a real-time, multimodal AI meeting collaborator directly inside a **Vonage Video** call using [**`@vonage/video-connector`**](https://developer.vonage.com/en/video/guides/vonage-video-connector-nodejs?source=video), the [**Google Live Interactions API**](https://aistudio.google.com/docs/live-api/live-interactions) (`gemini-live-1` and `gemini-live-duplex-1`), **Google Gemini Decisions API v2** (`gemini-decision-2`), **`gemini-3.5-flash-lite`**, **`gemini-4-hydrogen`**, [**Vonage Video Signaling**](https://developer.vonage.com/en/video/guides/signaling?source=video), and [**Chrome WebMCP**](https://developer.chrome.com/docs/ai/webmcp).
+A pure **Node.js + Vanilla JavaScript / HTML / CSS** reference application showing how to embed a real-time, multimodal AI meeting collaborator directly inside a **Vonage Video** call using **`@vonage/video-connector`**, the **Google Live Interactions API** (`gemini-live-1` and `gemini-live-duplex-1`), **Google Gemini Decisions API v2** (`gemini-decision-2`), **`gemini-3.5-flash-lite`**, **`gemini-helium`**, **Vonage Video Signaling**, and **Chrome WebMCP**.
 
 > **Zero Docker setup required:** Fork this repository and launch it directly in **GitHub Codespaces** (Node.js 24 on Linux x64) with an interactive `setup.js` script that provisions your Vonage Video application automatically.
 
@@ -34,9 +34,9 @@ Browser Participants (OT.js + WebMCP)          Companion Phones (/board.html, su
         ├── [AWAKE: DUPLEX 1]    ─► Live Interactions API (gemini-live-duplex-1, full-duplex peer)
         │                           • Continuous 100ms PCM keepalive + 1 FPS vision
         │                           • Non-blocking Sidecar: gemini-decision-2 (intent & sleep)
-        │                             + gemini-3.5-flash-lite (sub-second tool extraction)
+        │                             + gemini-3.5-flash-lite (sub-second tool extraction)(primary) / gemini-helium (MINIMAL fallback)
         │
-        └── [RESEARCHING]        ─► Gemini 4 Hydrogen + Google Search (room listening paused)
+        └── [RESEARCHING]        ─► Gemini Helium + Google Search (room listening paused)
                                     • Automatic failover to gemini-3.5-flash-lite / ungrounded
 
 ```
@@ -58,12 +58,12 @@ Because `gemini-live-duplex-1` bills per second while connected (even during sil
 * **Single-Breath Wake + Request:** Say *"Hey Vonny, start a two-minute timer"* in one breath. The moment `gemini-decision-2` detects the wake word, Vonny buffers incoming speech during the WebSocket handshake and replays your pre-roll audio in an accelerated catch-up burst so you never have to repeat yourself.
 * **Wake-Free Quick Actions:** While Vonny stays asleep, saying *"Save this to the board"*, *"Check off [task]"*, or *"Stop the timer"* (without the wake word) triggers the corresponding WebMCP board action directly over Vonage Signaling without opening a Live session.
 * **Smart Auto-Routing (`Auto | Duplex 1 | Live 1`):** In `Auto` mode, `gemini-decision-2` routes structured commands, bare wakes, and non-English speech to **`gemini-live-1`** (`thinking_level: "minimal"` for reliable inline tool calling), and open-ended brainstorming, pitch critique, or screenshare co-working to **`gemini-live-duplex-1`**. You can also switch modes verbally (*"let's brainstorm"* / *"switch to assistant mode"*) or force either model from the toolbar pill.
-* **Non-Blocking Duplex 1 Sidecar:** In `gemini-live-duplex-1` mode, the Live session runs purely as a responsive full-duplex conversational peer (`tools: []`), while a parallel **Decision 2 + `gemini-3.5-flash-lite` sidecar** watches finalized user transcripts. Sleep dismissals (*"thanks, that's it"*) are never blocked by tool extraction, and board actions execute in under a second with a lightweight local parser fallback during API demand spikes.
+* **Non-Blocking Duplex 1 Sidecar:** In `gemini-live-duplex-1` mode, the Live session runs purely as a responsive full-duplex conversational peer (`tools: []`), while a parallel **Decision 2 + `gemini-3.5-flash-lite` sidecar** (with gemini-helium at MINIMAL thinking as fallback) watches finalized user transcripts. Sleep dismissals (*"thanks, that's it"*) are never blocked by tool extraction, and board actions execute in under a second with a lightweight local parser fallback during API demand spikes.
 * **Server-Side Rolling Captions & Clean Lifecycle:** Live Interactions `output.transcript.*` deltas are assembled in strict TCP order on the server and throttled into monotonic `caption_state` Signals (`{ seq, rows }`) so overlapping speech never loses opening words. Saying *"Thanks"*, *"That's it for now"*, or staying silent for 20 seconds calls `session.complete()` cleanly; long active calls automatically handle `interaction.requires_reconnection` and stream a continuous 100 ms zero-PCM silence keepalive.
 
 ### 3. Paused-Mic Deep Research (`deep_research`)
 
-Ask a complex question that requires live web search or pinning findings to the board. Vonny announces it will look it up, switches to `( [>]_[>] )`, pauses forwarding room speech to Gemini (keeping the WebSocket alive with silence so the team can keep talking freely), runs grounded research with **`gemini-4-hydrogen`** (`thinkingLevel: "LOW"`, with automatic failover to **`gemini-3.5-flash-lite`** and ungrounded mode if Search isn't enabled on your tier), pins a summary sticky note, and reports back when ready.
+Ask a complex question that requires live web search or pinning findings to the board. Vonny announces it will look it up, switches to `( [>]_[>] )`, pauses forwarding room speech to Gemini (keeping the WebSocket alive with silence so the team can keep talking freely), runs grounded research with **`gemini-helium`** (`thinkingLevel: "LOW"`, with automatic failover to **`gemini-3.5-flash-lite`** and ungrounded mode if Search isn't enabled on your tier), pins a summary sticky note, and reports back when ready.
 
 ### 4. Accessible Turn-by-Turn Multimodal Polling
 
@@ -84,8 +84,8 @@ Powered solely by **`gemini-decision-2`**, polls prompt each participant one at 
 1. **Fork** this repository to your GitHub account.
 2. Click **Code → Codespaces → Create codespace on main**.
 3. Wait for `npm install` to finish; the terminal automatically runs `node setup.js` and prompts for:
-* **Vonage API Key & API Secret** ([Vonage Dashboard](https://dashboard.vonage.com/settings))
-* **Google Gemini API Key** ([Google AI Studio](https://aistudio.google.com/api-keys))
+* **Vonage API Key & API Secret** ([Vonage Dashboard](https://dashboard.vonage.com/getting-started-guide))
+* **Google Gemini API Key** ([Google AI Studio](https://aistudio.google.com/apikey))
 * **Vonage Application Name** (e.g., `Vonny-Meeting-Assistant`)
 
 
@@ -121,9 +121,9 @@ The app runs on both the **Gemini Free Tier** and **Paid Tier 1**, though **Paid
 | **`gemini-live-duplex-1`** | 5 sessions / day (RPD), 1 concurrent | 500 sessions / day, 10 concurrent |
 | **`gemini-live-1`** | 20 sessions / day (RPD), 5 concurrent | 5,000 sessions / day, 100 concurrent |
 | **`gemini-decision-2`** | 50K tokens / min (TPM), 10K RPD | 3M TPM, 150K RPD |
-| **Google Search Grounding (`deep_research`)** | Unavailable (falls back to ungrounded) | 5,000 free search requests / month |
+| **Google Search Grounding (`deep_research`/ `gemini-helium`)** | Unavailable (falls back to ungrounded) | 5,000 free search requests / month |
 
-Because the Decision 2 sleep gate closes Live sessions after idle silence or sleep phrases, even a $5 Prepay balance covers dozens of development sessions and conference demos.
+Because the Decision 2 sleep gate closes Live sessions after idle silence or sleep phrases, even a $5 Prepay balance covers dozens of development sessions and demos.
 
 ---
 
@@ -150,7 +150,7 @@ All tools work in any browser via Vonage Video Signaling. To also register and i
 | **Wake-Free Quick Action** | *(While asleep)* *"Save this to the board."* | `gemini-decision-2` fires `capture_board_photo` via `getImgData()` at `$0` Live cost |
 | **Vision + Board Note** | Hold up an object or share a slide: *"Hey Vonny, what is this? Add it as an action item for Alex and snap a photo."* | Sees via `1 FPS` compositor, calls `add_sticky_note` + `capture_board_photo` |
 | **Accessible Poll** | *"Hey Vonny, launch a poll for team lunch: Pizza, Ramen, or Tacos."* | Turn-by-turn voting—speak, hold up 1–3 fingers, or click |
-| **Paused-Mic Deep Research** | *"Hey Vonny, do some deep research on Chrome WebAuthn support and pin a summary to the board."* | Switches to `( [>]_[>] )`, pauses listening, runs grounded search, pins note, and reports back |
+| **Paused-Mic Deep Research** | *"Hey Vonny, do some deep research on Chrome WebMCP support and pin a summary to the board."* | Switches to `( [>]_[>] )`, pauses listening, runs grounded `gemini-helium` search, pins note, and reports back |
 | **Sleep** | *"Thanks, that's it for now."* (or 20 s of silence) | Calls `go_to_sleep` (Live 1) or Sidecar sleep (Duplex 1) → `session.complete()` → `( - _ - ) zZZ` |
 
 ---
@@ -165,7 +165,7 @@ All tools work in any browser via Vonage Video Signaling. To also register and i
 | `start_countdown_timer` | Live 1 / Duplex Sidecar / UI | Starts a synced room-wide countdown timer |
 | `stop_timer` | Decisions v2 (asleep) / Live 1 / Duplex Sidecar / UI | Clears the running countdown timer |
 | `launch_poll` | Live 1 / Duplex Sidecar / UI | Creates a 2–4 option poll and triggers turn-by-turn Decisions v2 voting |
-| `deep_research` | Live 1 / Duplex Sidecar | Pauses room listening, runs `gemini-4-hydrogen` (+ Search on Tier 1), pins summary |
+| `deep_research` | Live 1 / Duplex Sidecar | Pauses room listening, runs `gemini-helium` (+ Search on Tier 1), pins summary |
 | `switch_to_duplex_mode` / `switch_to_assistant` | Live 1 / Duplex Sidecar | Switches dynamically between `gemini-live-1` and `gemini-live-duplex-1` |
 | `go_to_sleep` | Live 1 / Duplex Sidecar | Closes the Live session (`session.complete()`) and returns to Decisions v2 sleep mode |
 
@@ -182,7 +182,7 @@ All tools work in any browser via Vonage Video Signaling. To also register and i
 ├── server.js                  # Express 5 API: sessions, tokens, QR SVGs, photo uploads, Signals
 ├── connector.js               # @vonage/video-connector bridge, System 1 gate, Live pump, Sidecar & polling
 ├── lib/
-│   ├── gemini.js              # Decision 2, Live Interactions WS client, Flash-Lite sidecar & Deep Research
+│   ├── gemini.js              # Decision 2, Live Interactions WS client, Flash-Lite sidecar & Gemini Helium Deep Research
 │   ├── compositor.js          # Active-speaker & screenshare pure-JS JPEG compositor (jpeg-js)
 │   ├── kaomoji.js             # Pure-JS 4:3 YUV420P Kaomoji renderer, robot voice DSP & WAV helper
 │   └── board-store.js         # Session-scoped notes, tasks, photo blobs, timers & poll history
